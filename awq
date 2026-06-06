@@ -1,0 +1,858 @@
+Tentu! Saya telah menggabungkan file HTML, CSS, dan JavaScript Anda menjadi satu file HTML tunggal (standalone) yang utuh.
+
+### Cara Memainkan Game
+
+1. **Salin** seluruh kode di dalam kotak di bawah ini.
+2. **Buka** aplikasi teks editor sederhana di komputer Anda (seperti Notepad untuk Windows atau TextEdit untuk Mac).
+3. **Tempel** (paste) kode tersebut ke dalamnya.
+4. **Simpan** file tersebut dengan nama **`index.html`** (pastikan ekstensinya `.html`, bukan `.txt`).
+5. **Klik dua kali** file `index.html` tersebut, dan game akan langsung terbuka serta bisa dimainkan di browser Anda (Chrome, Edge, Safari, dll).
+
+---
+
+### Kode Lengkap "Arabic Word Quest"
+
+```html
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Arabic Word Quest</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Amiri', 'serif'],
+                        ui: ['Poppins', 'sans-serif']
+                    },
+                    colors: {
+                        primary: '#3B82F6', // Blue
+                        secondary: '#F59E0B', // Amber/Gold
+                        success: '#10B981', // Green
+                        danger: '#EF4444', // Red
+                        dark: '#1F2937',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at center, #334155 0%, #0F172A 100%);
+            touch-action: manipulation;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .arabic-text {
+            font-family: 'Amiri', serif;
+            direction: rtl;
+        }
+
+        .btn-press {
+            transition: transform 0.1s ease-in-out, box-shadow 0.1s ease-in-out;
+        }
+        
+        .btn-press:active {
+            transform: scale(0.95) translateY(4px);
+            box-shadow: none !important;
+        }
+
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .node-locked { filter: grayscale(100%); opacity: 0.6; pointer-events: none; }
+        .node-active { animation: pulse-ring 2s infinite; }
+        .node-completed { border-color: #10B981 !important; background-color: #D1FAE5 !important; }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(245, 158, 11, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 380px;
+            height: 100vh;
+            max-height: 844px;
+            background: linear-gradient(180deg, #E0F2FE 0%, #7DD3FC 50%, #38BDF8 100%);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 40px rgba(0,0,0,0.6);
+        }
+
+        @media (min-width: 480px) {
+            #game-container {
+                height: 88vh;
+                border-radius: 3rem;
+                border: 14px solid #0F172A;
+                box-shadow: 0 0 80px rgba(56, 189, 248, 0.25), 0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 0 2px #475569; 
+            }
+        }
+
+        @keyframes slideUpFade {
+            0% { transform: translateY(40px) scale(0.95); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        
+        .modal-content {
+            animation: slideUpFade 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .hidden-screen { display: none !important; }
+    </style>
+</head>
+
+<body class="text-gray-800">
+
+    <div id="game-container">
+
+        <div class="absolute top-10 left-5 text-white opacity-40">
+            <svg width="60" height="40" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M17.5 19c-2.485 0-4.5-2.015-4.5-4.5 0-.154.01-.304.025-.453C12.564 14.887 12.046 15 11.5 15 9.015 15 7 12.985 7 10.5c0-.687.16-1.332.44-1.916C6.721 8.89 6.136 9 5.5 9 3.567 9 2 7.433 2 5.5S3.567 2 5.5 2c1.67 0 3.064 1.168 3.414 2.748.513-.306 1.1-.498 1.73-.553.864-.075 1.705.212 2.378.78.694-.68 1.636-1.077 2.658-1.077C18.067 3.898 20 5.831 20 8.25c0 .356-.046.702-.132 1.035.783.564 1.403 1.348 1.758 2.268.423 1.096.48 2.316.162 3.453-.396 1.41-1.468 2.545-2.88 3.037-.442.155-.91.241-1.408.241z" />
+            </svg>
+        </div>
+        <div class="absolute top-32 right-5 text-white opacity-40 transform scale-125">
+            <svg width="60" height="40" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M17.5 19c-2.485 0-4.5-2.015-4.5-4.5 0-.154.01-.304.025-.453C12.564 14.887 12.046 15 11.5 15 9.015 15 7 12.985 7 10.5c0-.687.16-1.332.44-1.916C6.721 8.89 6.136 9 5.5 9 3.567 9 2 7.433 2 5.5S3.567 2 5.5 2c1.67 0 3.064 1.168 3.414 2.748.513-.306 1.1-.498 1.73-.553.864-.075 1.705.212 2.378.78.694-.68 1.636-1.077 2.658-1.077C18.067 3.898 20 5.831 20 8.25c0 .356-.046.702-.132 1.035.783.564 1.403 1.348 1.758 2.268.423 1.096.48 2.316.162 3.453-.396 1.41-1.468 2.545-2.88 3.037-.442.155-.91.241-1.408.241z" />
+            </svg>
+        </div>
+
+        <div id="screen-menu" class="flex-1 flex flex-col items-center justify-center p-6 z-10 relative">
+            <div class="bg-white/30 p-4 rounded-full mb-4 floating shadow-lg">
+                <span class="text-6xl">🕌</span>
+            </div>
+            <h1 class="text-4xl font-extrabold text-primary text-center mb-2 drop-shadow-md">Arabic Word<br>Quest</h1>
+            <p class="text-gray-700 font-semibold mb-10 text-center">Petualangan Kosakata MTs Kelas 1</p>
+
+            <button onclick="startGame()" class="w-full text-white font-black text-2xl py-4 rounded-2xl border-b-8 border-yellow-600 btn-press mb-4 drop-shadow-md shadow-[0_0_25px_rgba(245,158,11,0.6)] bg-gradient-to-t from-yellow-500 to-yellow-400">
+                Mulai Petualangan!
+            </button>
+            <button onclick="showInstructions()" class="w-full bg-white text-primary font-bold text-xl py-4 rounded-2xl border-b-8 border-gray-300 btn-press shadow-xl">
+                Cara Bermain
+            </button>
+        </div>
+
+        <div id="modal-instructions" class="hidden-screen absolute inset-0 bg-black/40 backdrop-blur-sm z-50 flex flex-col justify-end">
+            <div class="bg-white/95 backdrop-blur-lg border-t border-white/50 p-6 rounded-t-3xl h-3/4 flex flex-col modal-content shadow-[0_-10px_40px_rgba(0,0,0,0.2)]">
+                <h2 class="text-2xl font-bold text-primary mb-4 text-center">Cara Bermain</h2>
+                <div class="flex-1 overflow-y-auto space-y-4 text-gray-700">
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl">🗺️</span>
+                        <p><strong>Jelajahi Peta:</strong> Selesaikan 5 lokasi berbeda, mulai dari Sekolah hingga Ujian Akhir.</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl">⏱️</span>
+                        <p><strong>Batas Waktu:</strong> Jawab soal sebelum waktu habis! Waktu akan semakin cepat di level tinggi.</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl">❤️</span>
+                        <p><strong>Nyawa:</strong> Kamu punya 3 nyawa. Jika salah menjawab atau waktu habis, nyawa berkurang.</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl">✨</span>
+                        <p><strong>Tantangan AI:</strong> Buat level khusus menggunakan AI dengan memasukkan topik apapun yang ingin kamu pelajari!</p>
+                    </div>
+                </div>
+                <button onclick="hideInstructions()" class="mt-4 bg-primary text-white font-bold py-3 rounded-xl btn-press text-lg">Mengerti</button>
+            </div>
+        </div>
+
+        <div id="screen-map" class="hidden-screen flex-1 flex flex-col p-6 z-10 bg-green-100 relative">
+            <button onclick="openHardLevels()" class="absolute top-5 left-5 text-gray-700 p-2 rounded-xl hover:bg-green-200/60 transition-colors flex items-center justify-center btn-press z-30" aria-label="Buka Dashboard">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+
+            <button onclick="resetGameFull()" class="absolute top-5 right-5 text-red-600 p-2 rounded-xl hover:bg-red-200/50 transition-colors flex items-center justify-center btn-press z-30" aria-label="Berhenti dan Kembali">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+            </button>
+
+            <h2 class="text-xl font-bold text-center text-dark mb-1 mt-3">Peta Petualangan</h2>
+            <p class="text-center text-sm text-gray-600 mb-2">Pilih lokasi yang terbuka</p>
+
+            <div class="flex-1 relative flex flex-col items-center justify-between py-2">
+                <svg class="absolute inset-0 w-full h-full" style="z-index: -1;">
+                    <path d="M 50% 10% Q 20% 30% 50% 50% T 50% 90%" fill="none" stroke="#9CA3AF" stroke-width="4" stroke-dasharray="10,10" />
+                </svg>
+
+                <div id="node-5" onclick="enterLevel(5)" class="node-locked w-16 h-16 sm:w-20 sm:h-20 bg-white border-4 border-gray-400 rounded-full flex flex-col items-center justify-center shadow-lg btn-press cursor-pointer relative z-10">
+                    <span class="text-xl sm:text-2xl">🎓</span>
+                    <span class="text-[9px] sm:text-[10px] font-bold mt-1">Ujian</span>
+                </div>
+
+                <div id="node-4" onclick="enterLevel(4)" class="node-locked w-16 h-16 sm:w-20 sm:h-20 bg-white border-4 border-gray-400 rounded-full flex flex-col items-center justify-center shadow-lg btn-press cursor-pointer relative z-10 -ml-16">
+                    <span class="text-xl sm:text-2xl">🏪</span>
+                    <span class="text-[9px] sm:text-[10px] font-bold mt-1">Pasar</span>
+                </div>
+
+                <div id="node-3" onclick="enterLevel(3)" class="node-locked w-16 h-16 sm:w-20 sm:h-20 bg-white border-4 border-gray-400 rounded-full flex flex-col items-center justify-center shadow-lg btn-press cursor-pointer relative z-10 ml-16">
+                    <span class="text-xl sm:text-2xl">🕌</span>
+                    <span class="text-[9px] sm:text-[10px] font-bold mt-1">Masjid</span>
+                </div>
+
+                <div id="node-2" onclick="enterLevel(2)" class="node-locked w-16 h-16 sm:w-20 sm:h-20 bg-white border-4 border-gray-400 rounded-full flex flex-col items-center justify-center shadow-lg btn-press cursor-pointer relative z-10 -ml-12">
+                    <span class="text-xl sm:text-2xl">🏠</span>
+                    <span class="text-[9px] sm:text-[10px] font-bold mt-1">Rumah</span>
+                </div>
+
+                <div id="node-1" onclick="enterLevel(1)" class="w-16 h-16 sm:w-20 sm:h-20 bg-white border-4 border-secondary node-active rounded-full flex flex-col items-center justify-center shadow-lg btn-press cursor-pointer relative z-10">
+                    <span class="text-xl sm:text-2xl">🏫</span>
+                    <span class="text-[9px] sm:text-[10px] font-bold mt-1">Sekolah</span>
+                </div>
+            </div>
+
+            <div class="bg-white p-3 rounded-xl shadow mt-2 mb-3 flex justify-between items-center relative z-20">
+                <div class="font-bold text-gray-700">Skor: <span id="map-score" class="text-secondary text-lg">0</span></div>
+                <div class="font-bold text-danger text-lg tracking-widest" id="map-lives">❤️❤️❤️</div>
+            </div>
+        </div>
+
+        <div id="modal-hard-levels" class="hidden-screen absolute inset-0 bg-black/40 backdrop-blur-sm z-50 flex flex-col justify-end">
+            <div class="bg-gradient-to-b from-gray-50/95 to-gray-200/95 backdrop-blur-lg border-t border-white/50 p-6 rounded-t-3xl h-[85%] flex flex-col shadow-[0_-10px_40px_rgba(0,0,0,0.3)] modal-content">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-black text-red-600 drop-shadow-sm">🔥 Mode Expert</h2>
+                    <button onclick="closeHardLevels()" class="w-8 h-8 bg-gray-300 rounded-full font-bold text-gray-600 btn-press flex items-center justify-center">X</button>
+                </div>
+                <p class="text-sm text-gray-600 mb-4 font-semibold text-center border-b border-gray-300 pb-2">10 Tantangan Membaca (Qira'ah)</p>
+                
+                <div class="flex-1 overflow-y-auto w-full grid grid-cols-2 gap-3 pb-6 content-start px-1" id="hard-levels-grid">
+                    </div>
+            </div>
+        </div>
+
+        <div id="screen-game" class="hidden-screen flex-1 flex flex-col bg-gray-50 z-10">
+            <div class="bg-white p-4 shadow-sm flex justify-between items-center">
+                <div class="flex flex-col">
+                    <span id="game-level-title" class="font-bold text-primary text-sm uppercase">Level 1: Sekolah</span>
+                    <span class="font-bold text-dark">Skor: <span id="game-score">0</span></span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div id="game-lives" class="text-danger text-xl tracking-widest">❤️❤️❤️</div>
+                    <button onclick="pauseGame()" class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center btn-press">
+                        <svg class="w-5 h-5 text-gray-700" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="h-2 w-full bg-gray-200">
+                <div id="timer-bar" class="h-full bg-secondary transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+            </div>
+
+            <div class="flex-1 flex flex-col items-center justify-center p-6 relative">
+                <div class="absolute top-4 right-6 font-black text-3xl text-gray-300" id="time-text">30</div>
+                <p id="question-hint" class="text-sm font-semibold text-gray-500 mb-2 uppercase tracking-wide text-center">Pilih arti yang benar</p>
+                <div class="bg-white p-8 rounded-2xl shadow-lg w-full text-center border-b-4 border-gray-200 min-h-[180px] flex items-center justify-center">
+                    <h1 id="question-text" class="arabic-text text-4xl sm:text-5xl text-dark font-bold leading-tight">--</h1>
+                </div>
+            </div>
+
+            <div id="options-container" class="bg-white p-4 grid grid-cols-2 gap-3 pb-8 rounded-t-3xl shadow-[0_-10px_20px_rgba(0,0,0,0.05)]">
+                </div>
+        </div>
+
+        <div id="modal-pause" class="hidden-screen absolute inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-6">
+            <div class="bg-white/95 backdrop-blur-lg p-8 rounded-3xl w-full text-center shadow-2xl modal-content border border-white/30">
+                <h2 class="text-3xl font-extrabold text-primary mb-6">JEDA</h2>
+                <button onclick="resumeGame()" class="w-full bg-success text-white font-bold py-4 rounded-xl btn-press text-xl mb-4 border-b-4 border-emerald-600">Lanjutkan</button>
+                <button onclick="quitToMap()" class="w-full bg-gray-200 text-gray-700 font-bold py-4 rounded-xl btn-press text-xl border-b-4 border-gray-300">Kembali ke Peta</button>
+            </div>
+        </div>
+
+        <div id="modal-level-complete" class="hidden-screen absolute inset-0 bg-black/50 backdrop-blur-md z-50 flex items-center justify-center p-6">
+            <div class="bg-white/95 backdrop-blur-lg p-8 rounded-3xl w-full text-center shadow-[0_0_50px_rgba(255,255,255,0.2)] transform scale-100 transition-transform modal-content border border-white/30">
+                <div class="text-6xl mb-4" id="level-complete-icon">🌟</div>
+                <h2 class="text-3xl font-extrabold text-success mb-2" id="level-complete-title">Hebat!</h2>
+                <p class="text-gray-600 mb-6" id="level-complete-msg">Kamu berhasil menyelesaikan level ini.</p>
+                <button onclick="returnToMapFromVictory()" class="w-full bg-primary text-white font-bold py-4 rounded-xl btn-press text-xl border-b-4 border-blue-700">Lanjut ke Peta</button>
+            </div>
+        </div>
+
+        <div id="modal-endgame" class="hidden-screen absolute inset-0 bg-black/60 backdrop-blur-md z-50 flex flex-col items-center justify-center p-6">
+            <div class="bg-white/95 backdrop-blur-lg p-8 rounded-3xl w-full text-center shadow-2xl modal-content border border-white/30">
+                <div id="endgame-icon" class="text-7xl mb-4">😢</div>
+                <h2 id="endgame-title" class="text-4xl font-black text-danger mb-2">GAME OVER</h2>
+                <p id="endgame-msg" class="text-gray-600 mb-6 font-medium">Nyawa kamu habis.</p>
+                <div class="bg-gray-100 p-4 rounded-xl mb-6">
+                    <p class="text-sm text-gray-500">Skor Akhir</p>
+                    <p id="endgame-score" class="text-5xl font-black text-primary">0</p>
+                </div>
+                <button onclick="resetGameFull()" class="w-full bg-secondary text-white font-bold py-4 rounded-xl btn-press text-xl border-b-4 border-yellow-600">Main Lagi</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. AUDIO SYSTEM ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            const now = audioCtx.currentTime;
+            
+            if (type === 'correct') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, now);
+                osc.frequency.exponentialRampToValueAtTime(1200, now + 0.1);
+                gain.gain.setValueAtTime(0.5, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now); osc.stop(now + 0.3);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(250, now);
+                osc.frequency.linearRampToValueAtTime(100, now + 0.3);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.4);
+                osc.start(now); osc.stop(now + 0.4);
+            } else if (type === 'levelUp') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.setValueAtTime(600, now + 0.15);
+                osc.frequency.setValueAtTime(800, now + 0.3);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.6);
+                osc.start(now); osc.stop(now + 0.6);
+            } else if (type === 'gameOver') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.linearRampToValueAtTime(100, now + 1);
+                gain.gain.setValueAtTime(0.5, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 1);
+                osc.start(now); osc.stop(now + 1);
+            }
+        }
+
+        // --- 2. DATA BANK SOAL ---
+        const levelData = [
+            {
+                id: 1, name: "Sekolah (المدرسة)", time: 20, 
+                desc: "Pilih arti bahasa Indonesia yang tepat.",
+                questions: [
+                    { q: "مَدْرَسَةٌ", type: "text", options: ["Sekolah", "Rumah", "Pasar", "Masjid"], correct: 0 },
+                    { q: "كِتَابٌ", type: "text", options: ["Pensil", "Buku", "Meja", "Papan"], correct: 1 },
+                    { q: "قَلَمٌ", type: "text", options: ["Buku", "Pena", "Penghapus", "Penggaris"], correct: 1 },
+                    { q: "فَصْلٌ", type: "text", options: ["Halaman", "Kantong", "Kelas", "Sepatu"], correct: 2 },
+                    { q: "مَكْتَبٌ", type: "text", options: ["Kursi", "Pintu", "Jendela", "Meja"], correct: 3 }
+                ]
+            },
+            {
+                id: 2, name: "Rumah (البيت)", time: 15,
+                desc: "Pilih gambar yang sesuai dengan kata.",
+                questions: [
+                    { q: "بَابٌ", type: "emoji", options: ["🪟", "🚪", "🛏️", "📺"], correct: 1 },
+                    { q: "سَرِيْرٌ", type: "emoji", options: ["🪑", "🚪", "🛏️", "🚗"], correct: 2 },
+                    { q: "نَافِذَةٌ", type: "emoji", options: ["🪟", "🚪", "🖼️", "🧹"], correct: 0 },
+                    { q: "كُرْسِيٌّ", type: "emoji", options: ["🛏️", "🚪", "🪟", "🪑"], correct: 3 },
+                    { q: "تِلْفَازٌ", type: "emoji", options: ["📻", "📺", "📱", "💻"], correct: 1 }
+                ]
+            },
+            {
+                id: 3, name: "Masjid (المسجد)", time: 20,
+                desc: "Lengkapi huruf yang hilang pada kata berikut.",
+                questions: [
+                    { q: "مَسْـ ... ـجِدٌ", type: "text", options: ["م", "س", "ج", "د"], correct: 2, hint: "Masjid" },
+                    { q: "وُضُـ ... ـوْءٌ", type: "text", options: ["ا", "و", "ي", "ب"], correct: 1, hint: "Wudhu" },
+                    { q: "إِمَـ ... ـامٌ", type: "text", options: ["ا", "و", "ي", "م"], correct: 0, hint: "Imam" },
+                    { q: "صَـ ... ـلَاةٌ", type: "text", options: ["م", "ل", "ك", "ق"], correct: 1, hint: "Shalat" }
+                ]
+            },
+            {
+                id: 4, name: "Pasar (السوق)", time: 15,
+                desc: "Terjemahkan Bahasa Indonesia ke Arab.",
+                questions: [
+                    { q: "Baju", type: "text", options: ["ثَوْبٌ", "حِذَاءٌ", "طَاقِيَّةٌ", "سِرْوَالٌ"], correct: 0 },
+                    { q: "Sepatu", type: "text", options: ["سَمَكٌ", "لَحْمٌ", "حِذَاءٌ", "مَوْزٌ"], correct: 2 },
+                    { q: "Apel", type: "text", options: ["بُرْتُقَالٌ", "تُفَّاحٌ", "عِنَبٌ", "بِطِّيْخٌ"], correct: 1 },
+                    { q: "Ikan", type: "text", options: ["دَجَاجَةٌ", "لَحْمٌ", "سَمَكٌ", "بَيْضَةٌ"], correct: 2 }
+                ]
+            },
+            {
+                id: 5, name: "Ujian Akhir (الامتحان)", time: 10,
+                desc: "Ujian Campuran! Berpikir cepat!",
+                questions: [
+                    { q: "سَبُّوْرَةٌ", type: "text", options: ["Papan Tulis", "Meja", "Kursi", "Buku"], correct: 0 },
+                    { q: "Daging", type: "text", options: ["سَمَكٌ", "دَجَاجَةٌ", "لَحْمٌ", "مَاءٌ"], correct: 2 },
+                    { q: "مَدْرَسَةٌ", type: "emoji", options: ["🏫", "🏠", "🕌", "🏪"], correct: 0 },
+                    { q: "كِتَابٌ", type: "text", options: ["Pensil", "Buku", "Penggaris", "Tas"], correct: 1 },
+                    { q: "مِئْذَنَةٌ", type: "text", options: ["Kubah", "Mimbar", "Sajadah", "Menara"], correct: 3 }
+                ]
+            },
+            {
+                id: 6, name: "Qira'ah 1 (Ta'aruf & Sapaan)", time: 15,
+                desc: "Pilih terjemahan yang tepat untuk sapaan berikut.",
+                questions: [
+                    { q: "كَيْفَ حَالُكَ؟", type: "text", options: ["Siapa namamu?", "Bagaimana kabarmu?", "Dari mana kamu?", "Selamat pagi"], correct: 1 },
+                    { q: "مَا اسْمُكَ؟", type: "text", options: ["Siapa namamu?", "Di mana rumahmu?", "Apa kabarmu?", "Sampai jumpa"], correct: 0 },
+                    { q: "مِنْ أَيْنَ أَنْتَ؟", type: "text", options: ["Berapa umurmu?", "Kapan kamu pergi?", "Dari mana asalmu?", "Apa pekerjaanmu?"], correct: 2 },
+                    { q: "صَبَاحُ الْخَيْرِ", type: "text", options: ["Selamat siang", "Selamat sore", "Selamat malam", "Selamat pagi"], correct: 3 },
+                    { q: "إِلَى اللِّقَاءِ", type: "text", options: ["Senang bertemu denganmu", "Sampai jumpa", "Terima kasih", "Sama-sama"], correct: 1 }
+                ]
+            },
+            {
+                id: 7, name: "Qira'ah 2 (Kata Ganti/Dhomir)", time: 15,
+                desc: "Pilih kata ganti yang tepat.",
+                questions: [
+                    { q: "Saya (Laki-laki/Perempuan)", type: "text", options: ["أَنْتَ", "أَنْتِ", "أَنَا", "هُوَ"], correct: 2 },
+                    { q: "Dia (Laki-laki)", type: "text", options: ["هِيَ", "هُوَ", "نَحْنُ", "هُمْ"], correct: 1 },
+                    { q: "Kamu (Perempuan)", type: "text", options: ["أَنْتَ", "أَنْتِ", "أَنْتُمَا", "أَنْتُمْ"], correct: 1 },
+                    { q: "Kami / Kita", type: "text", options: ["أَنَا", "نَحْنُ", "هُمْ", "هُنَّ"], correct: 1 },
+                    { q: "Dia (Perempuan)", type: "text", options: ["هِيَ", "هُوَ", "أَنْتِ", "أَنَا"], correct: 0 }
+                ]
+            },
+            {
+                id: 8, name: "Qira'ah 3 (Profesi Bahasa Arab)", time: 15,
+                desc: "Apa profesi dari kosakata berikut?",
+                questions: [
+                    { q: "مُدَرِّسٌ", type: "text", options: ["Murid", "Guru", "Dokter", "Insinyur"], correct: 1 },
+                    { q: "طَبِيْبٌ", type: "text", options: ["Pedagang", "Petani", "Perawat", "Dokter"], correct: 3 },
+                    { q: "فَلَّاحٌ", type: "text", options: ["Petani", "Polisi", "Sopir", "Tukang Kayu"], correct: 0 },
+                    { q: "شُرْطِيٌّ", type: "text", options: ["Tentara", "Polisi", "Hakim", "Pengacara"], correct: 1 },
+                    { q: "تَاجِرٌ", type: "text", options: ["Pembantu", "Nelayan", "Pedagang", "Pegawai"], correct: 2 }
+                ]
+            },
+            {
+                id: 9, name: "Qira'ah 4 (Isim Isyaroh)", time: 15,
+                desc: "Lengkapi kalimat dengan kata tunjuk yang sesuai.",
+                questions: [
+                    { q: "... كِتَابٌ (Itu)", type: "text", options: ["هَذِهِ", "ذَلِكَ", "تِلْكَ", "هَؤُلَاءِ"], correct: 1 }, 
+                    { q: "... مَدْرَسَةٌ (Ini)", type: "text", options: ["هَذَا", "هَذِهِ", "ذَلِكَ", "أُولَئِكَ"], correct: 1 },
+                    { q: "... قَلَمٌ (Ini)", type: "text", options: ["هَذَا", "هَذِهِ", "تِلْكَ", "أَنَا"], correct: 0 },
+                    { q: "... سَبُّوْرَةٌ (Itu)", type: "text", options: ["تِلْكَ", "ذَلِكَ", "هَذَا", "هُوَ"], correct: 0 },
+                    { q: "Ini (Perempuan)", type: "text", options: ["هَذَا", "هَذِهِ", "ذَلِكَ", "تِلْكَ"], correct: 1 }
+                ]
+            },
+            {
+                id: 10, name: "Qira'ah 5 (Keluarga / Usroh)", time: 15,
+                desc: "Pilih arti bahasa Indonesia yang tepat.",
+                questions: [
+                    { q: "أَبٌ", type: "text", options: ["Ibu", "Ayah", "Saudara Laki-laki", "Kakek"], correct: 1 },
+                    { q: "أُمٌّ", type: "text", options: ["Paman", "Ayah", "Ibu", "Nenek"], correct: 2 },
+                    { q: "أَخٌ", type: "text", options: ["Saudara Laki-laki", "Saudara Perempuan", "Kakek", "Paman"], correct: 0 },
+                    { q: "جَدٌّ", type: "text", options: ["Paman", "Saudara Laki-laki", "Nenek", "Kakek"], correct: 3 },
+                    { q: "عَمٌّ", type: "text", options: ["Kakek", "Paman", "Bibi", "Ayah"], correct: 1 }
+                ]
+            },
+            {
+                id: 11, name: "Qira'ah 6 (Ruangan di Rumah)", time: 15,
+                desc: "Pilih terjemahan ruangan yang tepat.",
+                questions: [
+                    { q: "غُرْفَةُ الجُلُوْسِ", type: "text", options: ["Ruang Tidur", "Ruang Tamu", "Dapur", "Kamar Mandi"], correct: 1 },
+                    { q: "غُرْفَةُ النَّوْمِ", type: "text", options: ["Ruang Makan", "Ruang Keluarga", "Ruang Tidur", "Gudang"], correct: 2 },
+                    { q: "مَطْبَخٌ", type: "text", options: ["Dapur", "Taman", "Kamar Mandi", "Ruang Tamu"], correct: 0 },
+                    { q: "حَمَّامٌ", type: "text", options: ["Garasi", "Dapur", "Ruang Tidur", "Kamar Mandi"], correct: 3 },
+                    { q: "حَدِيْقَةٌ", type: "text", options: ["Halaman", "Taman", "Balkon", "Atap"], correct: 1 }
+                ]
+            },
+            {
+                id: 12, name: "Qira'ah 7 (Warna Dasar)", time: 15,
+                desc: "Apa warna yang dimaksud?",
+                questions: [
+                    { q: "أَبْيَضُ", type: "text", options: ["Hitam", "Putih", "Merah", "Kuning"], correct: 1 },
+                    { q: "أَسْوَدُ", type: "text", options: ["Hitam", "Biru", "Hijau", "Coklat"], correct: 0 },
+                    { q: "أَحْمَرُ", type: "text", options: ["Kuning", "Ungu", "Merah", "Biru"], correct: 2 },
+                    { q: "أَخْضَرُ", type: "text", options: ["Hijau", "Merah", "Kuning", "Abu-abu"], correct: 0 },
+                    { q: "أَزْرَقُ", type: "text", options: ["Jingga", "Putih", "Ungu", "Biru"], correct: 3 }
+                ]
+            },
+            {
+                id: 13, name: "Qira'ah 8 (Angka 1-5)", time: 15,
+                desc: "Identifikasi angka bahasa Arab ini.",
+                questions: [
+                    { q: "وَاحِدٌ", type: "text", options: ["Dua", "Satu", "Tiga", "Lima"], correct: 1 },
+                    { q: "اِثْنَانِ", type: "text", options: ["Empat", "Satu", "Dua", "Tiga"], correct: 2 },
+                    { q: "ثَلَاثَةٌ", type: "text", options: ["Tiga", "Lima", "Enam", "Tujuh"], correct: 0 },
+                    { q: "أَرْبَعَةٌ", type: "text", options: ["Satu", "Delapan", "Sembilan", "Empat"], correct: 3 },
+                    { q: "خَمْسَةٌ", type: "text", options: ["Sepuluh", "Lima", "Tiga", "Dua"], correct: 1 }
+                ]
+            },
+            {
+                id: 14, name: "Qira'ah 9 (Kata Tanya)", time: 15,
+                desc: "Apa arti dari kata tanya ini?",
+                questions: [
+                    { q: "مَا؟ / مَاذَا؟", type: "text", options: ["Kapan?", "Siapa?", "Apa?", "Di mana?"], correct: 2 },
+                    { q: "مَنْ؟", type: "text", options: ["Siapa?", "Apa?", "Mengapa?", "Berapa?"], correct: 0 },
+                    { q: "أَيْنَ؟", type: "text", options: ["Bagaimana?", "Di mana?", "Kapan?", "Berapa?"], correct: 1 },
+                    { q: "مَتَى؟", type: "text", options: ["Mengapa?", "Di mana?", "Siapa?", "Kapan?"], correct: 3 },
+                    { q: "هَلْ؟", type: "text", options: ["Siapa?", "Apakah?", "Bagaimana?", "Kapan?"], correct: 1 }
+                ]
+            },
+            {
+                id: 15, name: "Qira'ah 10 (Sifat Dasar)", time: 12,
+                desc: "Tantangan Utama! Waktu lebih cepat.",
+                questions: [
+                    { q: "كَبِيْرٌ", type: "text", options: ["Kecil", "Besar", "Tinggi", "Pendek"], correct: 1 },
+                    { q: "صَغِيْرٌ", type: "text", options: ["Kecil", "Kuat", "Lemah", "Lebar"], correct: 0 },
+                    { q: "نَظِيْفٌ", type: "text", options: ["Kotor", "Rapi", "Bersih", "Indah"], correct: 2 },
+                    { q: "جَمِيْلٌ", type: "text", options: ["Pintar", "Rajin", "Jelek", "Indah/Bagus"], correct: 3 },
+                    { q: "مَاهِرٌ", type: "text", options: ["Malas", "Pintar", "Banyak", "Sedikit"], correct: 1 }
+                ]
+            }
+        ];
+
+        // --- 3. STATE MANAJEMEN ---
+        let gameState = {
+            currentLevelIndex: 1, 
+            activeLevel: null,
+            score: 0,
+            lives: 3,
+            questionsQueue: [],
+            currentQuestion: null,
+            timeRemaining: 0,
+            timerInterval: null,
+            isPaused: false
+        };
+
+        // --- 4. NAVIGASI LAYAR ---
+        function switchScreen(screenId) {
+            ['screen-menu', 'screen-map', 'screen-game'].forEach(id => {
+                document.getElementById(id).classList.add('hidden-screen');
+            });
+            document.getElementById(screenId).classList.remove('hidden-screen');
+        }
+
+        function showInstructions() { document.getElementById('modal-instructions').classList.remove('hidden-screen'); }
+        function hideInstructions() { document.getElementById('modal-instructions').classList.add('hidden-screen'); }
+
+        // --- 4.5. DASHBOARD & TANTANGAN EXPERT ---
+        function openHardLevels() {
+            generateHardLevelsGrid();
+            document.getElementById('modal-hard-levels').classList.remove('hidden-screen');
+        }
+
+        function closeHardLevels() {
+            document.getElementById('modal-hard-levels').classList.add('hidden-screen');
+        }
+
+        function generateHardLevelsGrid() {
+            const grid = document.getElementById('hard-levels-grid');
+            grid.innerHTML = ''; 
+
+            for(let i = 6; i <= 15; i++) {
+                const levelDataRef = levelData.find(l => l.id === i);
+                const btn = document.createElement('button');
+                btn.className = "bg-white p-3 rounded-xl shadow-sm border-2 border-red-200 flex flex-col items-center justify-center btn-press hover:bg-red-50";
+                
+                btn.innerHTML = `
+                    <span class="text-xs font-bold text-gray-500 uppercase">Tantangan ${i-5}</span>
+                    <span class="text-sm font-black text-red-600 mt-1 text-center">${levelDataRef.name.split(' ')[0]}</span>
+                    <span class="text-[10px] text-gray-500 mt-1">${levelDataRef.name.replace(/^.*\(/, '(')}</span>
+                `;
+                
+                btn.onclick = () => {
+                    closeHardLevels();
+                    enterHardLevel(i);
+                };
+                grid.appendChild(btn);
+            }
+        }
+
+        function enterHardLevel(levelId) {
+            gameState.lives = 3;
+            gameState.activeLevel = levelData.find(l => l.id === levelId);
+            gameState.questionsQueue = [...gameState.activeLevel.questions].sort(() => Math.random() - 0.5); 
+            
+            document.getElementById('game-level-title').innerText = `🏆 Expert: ${gameState.activeLevel.name.split(' ')[0]}`;
+            document.getElementById('game-level-title').classList.replace('text-primary', 'text-red-600');
+            
+            updateGameUI();
+            switchScreen('screen-game');
+            loadNextQuestion();
+        }
+
+        // --- 5. LOGIKA PETA NORMAL ---
+        function startGame() {
+            playSound('correct'); 
+            updateMapUI();
+            switchScreen('screen-map');
+        }
+
+        function updateMapUI() {
+            document.getElementById('map-score').innerText = gameState.score;
+            document.getElementById('map-lives').innerText = '❤️'.repeat(gameState.lives);
+
+            for(let i = 1; i <= 5; i++) {
+                let node = document.getElementById(`node-${i}`);
+                let marginClass = i % 2 === 0 ? '-ml-16' : 'ml-16';
+                if (i === 2) marginClass = '-ml-12';
+                if (i === 1 || i === 5) marginClass = '';
+
+                node.className = `w-16 h-16 sm:w-20 sm:h-20 border-4 rounded-full flex flex-col items-center justify-center shadow-lg cursor-pointer relative z-10 transition-all duration-300 ${marginClass}`;
+                
+                if(i===1) node.className = `w-16 h-16 sm:w-20 sm:h-20 bg-white border-4 border-secondary node-active rounded-full flex flex-col items-center justify-center shadow-lg btn-press cursor-pointer relative z-10 ${marginClass}`;
+                if(i===5) node.className = `w-16 h-16 sm:w-20 sm:h-20 bg-white border-4 border-gray-400 rounded-full flex flex-col items-center justify-center shadow-lg btn-press cursor-pointer relative z-10 ${marginClass}`;
+
+                if (i < gameState.currentLevelIndex) {
+                    node.classList.add('node-completed');
+                    node.style.borderColor = '#10B981';
+                    node.style.backgroundColor = '#D1FAE5';
+                } else if (i === gameState.currentLevelIndex) {
+                    node.classList.add('node-active', 'border-secondary', 'bg-white');
+                } else {
+                    node.classList.add('node-locked', 'bg-gray-100');
+                }
+            }
+        }
+
+        // --- 6. LOGIKA GAMEPLAY NORMAL ---
+        function enterLevel(levelId) {
+            if (levelId > gameState.currentLevelIndex) return; 
+            
+            gameState.activeLevel = levelData.find(l => l.id === levelId);
+            gameState.questionsQueue = [...gameState.activeLevel.questions].sort(() => Math.random() - 0.5); 
+            
+            document.getElementById('game-level-title').innerText = `Level ${levelId}: ${gameState.activeLevel.name.split(' ')[0]}`;
+            document.getElementById('game-level-title').classList.replace('text-red-600', 'text-primary'); 
+            
+            updateGameUI();
+            switchScreen('screen-game');
+            loadNextQuestion();
+        }
+
+        function updateGameUI() {
+            document.getElementById('game-score').innerText = gameState.score;
+            document.getElementById('game-lives').innerText = '❤️'.repeat(gameState.lives);
+        }
+
+        function loadNextQuestion() {
+            if (gameState.questionsQueue.length === 0) {
+                levelComplete();
+                return;
+            }
+
+            gameState.currentQuestion = gameState.questionsQueue.pop();
+            const q = gameState.currentQuestion;
+
+            const qTextEl = document.getElementById('question-text');
+            const qHintEl = document.getElementById('question-hint');
+            
+            qTextEl.innerText = q.q;
+            if(q.q.match(/^[a-zA-Z]/)) {
+                qTextEl.classList.remove('arabic-text', 'text-5xl');
+                qTextEl.classList.add('text-4xl');
+            } else {
+                qTextEl.classList.add('arabic-text', 'text-5xl');
+                qTextEl.classList.remove('text-4xl');
+            }
+
+            qHintEl.innerText = q.hint || gameState.activeLevel.desc;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = ''; 
+
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "bg-white hover:bg-gray-50 border-2 border-gray-200 text-xl py-5 rounded-2xl btn-press font-bold text-gray-700 shadow-sm transition-colors duration-200 flex items-center justify-center leading-tight min-h-[80px] px-2";
+                
+                if(opt.match(/[\u0600-\u06FF]/)) {
+                    btn.classList.add('arabic-text', 'text-2xl');
+                } else if (q.type === 'emoji' || Array.from(opt).some(c => c.length > 1)) {
+                    btn.classList.add('text-4xl');
+                }
+
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            startTimer();
+        }
+
+        function checkAnswer(selectedIndex, btnElement) {
+            clearInterval(gameState.timerInterval);
+            
+            const buttons = document.getElementById('options-container').querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+
+            if (selectedIndex === gameState.currentQuestion.correct) {
+                playSound('correct');
+                btnElement.classList.remove('border-gray-200');
+                btnElement.classList.add('border-success', 'bg-emerald-100', 'text-success');
+                
+                const timeBonus = Math.floor((gameState.timeRemaining / gameState.activeLevel.time) * 50);
+                gameState.score += (50 + timeBonus);
+                updateGameUI();
+
+                setTimeout(loadNextQuestion, 1000);
+            } else {
+                playSound('wrong');
+                btnElement.classList.remove('border-gray-200');
+                btnElement.classList.add('border-danger', 'bg-red-100', 'text-danger');
+                
+                buttons[gameState.currentQuestion.correct].classList.add('border-success', 'border-4');
+                reduceLife();
+            }
+        }
+
+        function reduceLife() {
+            gameState.lives--;
+            updateGameUI();
+            
+            if (gameState.lives <= 0) {
+                setTimeout(showGameOver, 1000);
+            } else {
+                setTimeout(loadNextQuestion, 1500);
+            }
+        }
+
+        // --- 7. LOGIKA WAKTU (TIMER) ---
+        function startTimer() {
+            clearInterval(gameState.timerInterval);
+            gameState.timeRemaining = gameState.activeLevel.time;
+            updateTimerUI();
+
+            gameState.timerInterval = setInterval(() => {
+                if(!gameState.isPaused) {
+                    gameState.timeRemaining--;
+                    updateTimerUI();
+
+                    if (gameState.timeRemaining <= 0) {
+                        clearInterval(gameState.timerInterval);
+                        playSound('wrong');
+                        document.getElementById('timer-bar').classList.replace('bg-secondary', 'bg-danger');
+                        reduceLife();
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const bar = document.getElementById('timer-bar');
+            const pct = (gameState.timeRemaining / gameState.activeLevel.time) * 100;
+            bar.style.width = `${pct}%`;
+            
+            if (pct < 30) {
+                bar.classList.replace('bg-secondary', 'bg-danger');
+                document.getElementById('time-text').classList.add('text-danger', 'animate-pulse');
+            } else {
+                bar.classList.replace('bg-danger', 'bg-secondary');
+                document.getElementById('time-text').classList.remove('text-danger', 'animate-pulse');
+            }
+            
+            document.getElementById('time-text').innerText = gameState.timeRemaining;
+        }
+
+        // --- 8. LOGIKA PAUSE & MODAL ---
+        function pauseGame() {
+            gameState.isPaused = true;
+            document.getElementById('modal-pause').classList.remove('hidden-screen');
+        }
+
+        function resumeGame() {
+            gameState.isPaused = false;
+            document.getElementById('modal-pause').classList.add('hidden-screen');
+        }
+
+        function quitToMap() {
+            clearInterval(gameState.timerInterval);
+            document.getElementById('modal-pause').classList.add('hidden-screen');
+            updateMapUI();
+            switchScreen('screen-map');
+        }
+
+        // --- 9. LOGIKA SELESAI LEVEL & GAME OVER ---
+        function levelComplete() {
+            playSound('levelUp');
+            document.getElementById('modal-level-complete').classList.remove('hidden-screen');
+            
+            if (gameState.activeLevel.id >= 6) {
+                document.getElementById('level-complete-icon').innerText = "🔥";
+                document.getElementById('level-complete-title').innerText = "Expert Selesai!";
+                document.getElementById('level-complete-title').className = "text-3xl font-extrabold text-red-600 mb-2";
+                document.getElementById('level-complete-msg').innerText = "Kamu berhasil melewati Tantangan Qira'ah ini!";
+            } else {
+                document.getElementById('level-complete-icon').innerText = "🌟";
+                document.getElementById('level-complete-title').innerText = "Hebat!";
+                document.getElementById('level-complete-title').className = "text-3xl font-extrabold text-success mb-2";
+                document.getElementById('level-complete-msg').innerText = "Kamu berhasil menyelesaikan level ini.";
+
+                if (gameState.activeLevel.id === gameState.currentLevelIndex && gameState.currentLevelIndex < 5) {
+                    gameState.currentLevelIndex++; 
+                } else if (gameState.activeLevel.id === 5) {
+                    setTimeout(() => {
+                        document.getElementById('modal-level-complete').classList.add('hidden-screen');
+                        showVictory();
+                    }, 2000);
+                }
+            }
+        }
+
+        function returnToMapFromVictory() {
+            document.getElementById('modal-level-complete').classList.add('hidden-screen');
+            
+            if (gameState.activeLevel.id >= 6) {
+                updateMapUI();
+                switchScreen('screen-map');
+                openHardLevels(); 
+            } else {
+                updateMapUI();
+                switchScreen('screen-map');
+            }
+        }
+
+        function showGameOver() {
+            playSound('gameOver');
+            document.getElementById('modal-endgame').classList.remove('hidden-screen');
+            document.getElementById('endgame-title').innerText = "GAME OVER";
+            document.getElementById('endgame-title').className = "text-4xl font-black text-danger mb-2";
+            document.getElementById('endgame-msg').innerText = "Nyawa kamu habis. Teruslah berlatih!";
+            document.getElementById('endgame-icon').innerText = "😢";
+            document.getElementById('endgame-score').innerText = gameState.score;
+        }
+
+        function showVictory() {
+            playSound('levelUp');
+            document.getElementById('modal-endgame').classList.remove('hidden-screen');
+            document.getElementById('endgame-title').innerText = "MUMTAZ!";
+            document.getElementById('endgame-title').className = "text-4xl font-black text-success mb-2";
+            document.getElementById('endgame-msg').innerText = "Alhamdulillah, kamu berhasil menaklukkan Ujian Akhir!";
+            document.getElementById('endgame-icon').innerText = "🏆";
+            document.getElementById('endgame-score').innerText = gameState.score;
+        }
+
+        function resetGameFull() {
+            gameState.currentLevelIndex = 1;
+            gameState.score = 0;
+            gameState.lives = 3;
+            document.getElementById('modal-endgame').classList.add('hidden-screen');
+            switchScreen('screen-menu');
+        }
+    </script>
+</body>
+
+</html>
+
+```
